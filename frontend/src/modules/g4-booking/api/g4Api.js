@@ -8,28 +8,45 @@
   }
 }
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const API_ROOT = (import.meta.env?.VITE_API_BASE_URL || '/api/g4').replace(/\/$/, '');
 
-function getAuthToken() {
-  return (
-    localStorage.getItem('token') ||
-    localStorage.getItem('accessToken') ||
-    localStorage.getItem('jwt') ||
-    ''
-  );
+let authTokenProvider = null;
+
+// The host application can supply its existing JWT without coupling this module
+// to a particular auth library or storage convention.
+export function setG4AuthTokenProvider(provider) {
+  authTokenProvider = typeof provider === 'function' ? provider : null;
 }
 
-async function request(path, options = {}) {
-  const token = getAuthToken();
-  const headers = {
-    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(options.headers || {}),
-  };
+function readAuthToken() {
+  if (authTokenProvider) return authTokenProvider();
+  if (typeof window === 'undefined') return null;
+  if (window.__G4_AUTH_TOKEN__) return window.__G4_AUTH_TOKEN__;
+  try {
+    return (
+      window.localStorage.getItem('accessToken') ||
+      window.localStorage.getItem('token') ||
+      window.localStorage.getItem('jwt')
+    );
+  } catch {
+    return null;
+  }
+}
 
+async function request(path, { method = 'GET', body, signal } = {}) {
+  const token = readAuthToken();
   let response;
   try {
-    response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+    response = await fetch(`${API_ROOT}${path}`, {
+      method,
+      credentials: 'include',
+      signal,
+      headers: {
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
   } catch {
     throw new G4ApiError('G4_NETWORK_ERROR', 'Network request failed.', 0);
   }
@@ -47,9 +64,9 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
-    const err = payload?.error || {};
+    const err = payload?.error || payload || {};
     throw new G4ApiError(
-      err.code || 'G4_REQUEST_FAILED',
+      err.code || (response.status === 401 ? 'UNAUTHORIZED' : 'G4_REQUEST_FAILED'),
       err.message || `Request failed with status ${response.status}.`,
       response.status,
     );
@@ -58,48 +75,47 @@ async function request(path, options = {}) {
   return payload;
 }
 
-export function searchTrips({ routeId, direction, date }) {
+export function searchTrips({ routeId, direction, date } = {}) {
   const params = new URLSearchParams();
   if (routeId) params.set('routeId', String(routeId));
   if (direction) params.set('direction', String(direction));
   if (date) params.set('date', String(date));
   const query = params.toString();
-  return request(`/api/g4/trips/search${query ? `?${query}` : ''}`);
+  return request(`/trips/search${query ? `?${query}` : ''}`);
 }
 
-export function fetchSeatMap(tripId) {
-  return request(`/api/g4/trips/${encodeURIComponent(tripId)}/seats`);
+export function fetchSeatMap(tripId, options) {
+  return request(`/trips/${encodeURIComponent(tripId)}/seats`, options);
 }
 
-export function createSeatHold(tripId, seatId) {
-  return request(
-    `/api/g4/trips/${encodeURIComponent(tripId)}/seats/${encodeURIComponent(seatId)}/hold`,
-    { method: 'POST' },
-  );
-}
-
-export function releaseSeatHold(holdId) {
-  return request(`/api/g4/holds/${encodeURIComponent(holdId)}`, { method: 'DELETE' });
-}
-
-export function confirmBooking({ tripId, seatId, holdId }) {
-  return request('/api/g4/bookings', {
+export function createSeatHold(tripId, seatId, options) {
+  return request(`/trips/${encodeURIComponent(tripId)}/seats/${encodeURIComponent(seatId)}/hold`, {
+    ...options,
     method: 'POST',
-    body: JSON.stringify({ tripId, seatId, holdId }),
+    body: {},
   });
 }
 
-export function fetchBooking(bookingId) {
-  return request(`/api/g4/bookings/${encodeURIComponent(bookingId)}`);
+export function releaseSeatHold(holdId, options) {
+  return request(`/holds/${encodeURIComponent(holdId)}`, { ...options, method: 'DELETE' });
 }
 
-export function fetchUpcomingBookings() {
-  return request('/api/g4/bookings/upcoming');
+export function confirmBooking(booking, options) {
+  return request('/bookings', { ...options, method: 'POST', body: booking });
 }
 
-export function reselectBookingSeat(bookingId, { newSeatId, newHoldId }) {
-  return request(`/api/g4/bookings/${encodeURIComponent(bookingId)}/reselect`, {
+export function fetchBooking(bookingId, options) {
+  return request(`/bookings/${encodeURIComponent(bookingId)}`, options);
+}
+
+export function fetchUpcomingBookings(options) {
+  return request('/bookings/upcoming', options);
+}
+
+export function reselectBookingSeat(bookingId, change, options) {
+  return request(`/bookings/${encodeURIComponent(bookingId)}/reselect`, {
+    ...options,
     method: 'POST',
-    body: JSON.stringify({ newSeatId, newHoldId }),
+    body: change,
   });
 }
