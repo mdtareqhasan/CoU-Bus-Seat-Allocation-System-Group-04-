@@ -1,45 +1,28 @@
-'use strict';
+const { confirmBooking, getBookingById } = require('../services/booking.service');
+const { validateConfirmBody, validateBookingId } = require('../validators/g4.validators');
 
-const service = require('../services/booking.service');
-const { G4_ERR } = require('../constants/errorCodes');
-const { userIdFromRequest } = require('./hold.controller');
-const isPositiveInteger = (value) => /^\d+$/.test(String(value)) && Number(value) > 0;
-const isUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value || '');
+function currentUserId(req) { return req.user?.userId ?? req.user?.id; }
 
-function sendError(res, error) {
-  return res.status(error.status || (error.code ? 409 : 500)).json({
-    error: { code: error.code || 'G4_INTERNAL_ERROR', message: error.message || 'Request could not be completed.' },
-  });
-}
-function requireUser(res, userId) {
-  return userId == null ? res.status(401).json({ error: { code: G4_ERR.FORBIDDEN, message: 'Authentication is required.' } }) : null;
-}
-
-async function confirmBooking(req, res) {
-  const userId = userIdFromRequest(req);
-  const authError = requireUser(res, userId);
-  if (authError) return authError;
-  const { tripId, seatId, holdId } = req.body || {};
-  if (!isPositiveInteger(tripId) || !isPositiveInteger(seatId) || !isUuid(holdId)) {
-    return res.status(400).json({ error: { code: G4_ERR.VALIDATION_FAILED, message: 'Trip ID, seat ID and a valid hold UUID are required.' } });
-  }
+async function createBooking(req, res, next) {
+  const parsed = validateConfirmBody(req.body);
+  if (!parsed.success) return res.status(400).json({ error: { code: 'G4_VALIDATION_FAILED', message: parsed.error.issues[0].message } });
+  const userId = currentUserId(req);
+  if (userId == null) return res.status(401).json({ error: { code: 'G4_FORBIDDEN', message: 'Please sign in to confirm a booking.' } });
   try {
-    const booking = await service.confirmBooking({ userId, tripId, seatId, holdId });
+    const booking = await confirmBooking({ userId, ...parsed.data });
     return res.status(201).json({ booking });
-  } catch (error) { return sendError(res, error); }
+  } catch (error) { return next(error); }
 }
 
-async function getBookingById(req, res) {
-  const userId = userIdFromRequest(req);
-  const authError = requireUser(res, userId);
-  if (authError) return authError;
-  if (!isUuid(req.params.bookingId)) {
-    return res.status(400).json({ error: { code: G4_ERR.VALIDATION_FAILED, message: 'Booking ID must be a valid UUID.' } });
-  }
+async function readBooking(req, res, next) {
+  const parsed = validateBookingId(req.params);
+  if (!parsed.success) return res.status(400).json({ error: { code: 'G4_VALIDATION_FAILED', message: parsed.error.issues[0].message } });
+  const userId = currentUserId(req);
+  if (userId == null) return res.status(401).json({ error: { code: 'G4_FORBIDDEN', message: 'Please sign in to view this booking.' } });
   try {
-    const booking = await service.getBookingById({ userId, bookingId: req.params.bookingId });
-    return res.status(200).json({ booking });
-  } catch (error) { return sendError(res, error); }
+    const booking = await getBookingById({ userId, bookingId: parsed.data.bookingId });
+    return res.json({ booking });
+  } catch (error) { return next(error); }
 }
 
-module.exports = { confirmBooking, getBookingById };
+module.exports = { createBooking, readBooking };

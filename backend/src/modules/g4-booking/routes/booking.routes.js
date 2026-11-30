@@ -1,11 +1,8 @@
-'use strict';
-
 const express = require('express');
-const controller = require('../controllers/booking.controller');
-const router = express.Router();
+const { createBooking, readBooking } = require('../controllers/booking.controller');
 
-router.post('/bookings', controller.confirmBooking);
-// M5 must mount/register /bookings/upcoming before a generic /bookings/:bookingId route.
-router.get('/bookings/:bookingId', controller.getBookingById);
+const router = express.Router();
+router.post('/', createBooking);
+router.get('/:bookingId', readBooking);
 
 module.exports = router;

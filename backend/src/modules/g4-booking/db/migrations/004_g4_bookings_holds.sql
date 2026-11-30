@@ -1,25 +1,32 @@
--- Requires upstream production tables trips(trip_id), seats(seat_id), users(user_id).
--- g4_seed_* fixtures are deliberately not referenced by this production migration.
-CREATE TABLE seat_holds (
+-- Group 4 booking storage. trip_id and seat_id match the G2/G3 identifiers;
+-- foreign keys are added only after those groups' final table names are agreed.
+CREATE TABLE IF NOT EXISTS seat_holds (
   hold_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  trip_id BIGINT NOT NULL REFERENCES trips(trip_id),
-  seat_id BIGINT NOT NULL REFERENCES seats(seat_id),
-  user_id BIGINT NOT NULL REFERENCES users(user_id),
-  status VARCHAR(12) NOT NULL DEFAULT 'ACTIVE',
+  trip_id BIGINT NOT NULL,
+  seat_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  status VARCHAR(12) NOT NULL DEFAULT 'ACTIVE'
+    CHECK (status IN ('ACTIVE', 'CONFIRMED', 'RELEASED', 'EXPIRED')),
   expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX uq_active_hold_per_seat ON seat_holds (trip_id, seat_id) WHERE status = 'ACTIVE';
+CREATE UNIQUE INDEX IF NOT EXISTS uq_active_hold_per_seat
+  ON seat_holds (trip_id, seat_id) WHERE status = 'ACTIVE';
+CREATE INDEX IF NOT EXISTS idx_active_holds_trip_expiry
+  ON seat_holds (trip_id, expires_at) WHERE status = 'ACTIVE';
 
-CREATE TABLE bookings (
+CREATE TABLE IF NOT EXISTS bookings (
   booking_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  booking_ref VARCHAR(12) UNIQUE NOT NULL,
-  trip_id BIGINT NOT NULL REFERENCES trips(trip_id),
-  seat_id BIGINT NOT NULL REFERENCES seats(seat_id),
-  user_id BIGINT NOT NULL REFERENCES users(user_id),
-  status VARCHAR(12) NOT NULL DEFAULT 'CONFIRMED',
+  booking_ref VARCHAR(12) NOT NULL UNIQUE,
+  trip_id BIGINT NOT NULL,
+  seat_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  status VARCHAR(12) NOT NULL DEFAULT 'CONFIRMED'
+    CHECK (status IN ('CONFIRMED', 'CANCELLED', 'BOARDED', 'NO_SHOW')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX uq_confirmed_booking_per_seat ON bookings (trip_id, seat_id) WHERE status IN ('CONFIRMED', 'BOARDED');
-CREATE INDEX idx_bookings_user_status ON bookings (user_id, status);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_confirmed_booking_per_seat
+  ON bookings (trip_id, seat_id) WHERE status IN ('CONFIRMED', 'BOARDED');
+CREATE INDEX IF NOT EXISTS idx_bookings_user_status
+  ON bookings (user_id, status);

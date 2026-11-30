@@ -1,10 +1,8 @@
-'use strict';
-
 const express = require('express');
-const controller = require('../controllers/hold.controller');
-const router = express.Router();
+const { holdSeat, releaseSeatHold } = require('../controllers/hold.controller');
 
-router.post('/trips/:tripId/seats/:seatId/hold', controller.createHold);
-router.delete('/holds/:holdId', controller.releaseHold);
+const router = express.Router();
+router.post('/trips/:tripId/seats/:seatId/hold', holdSeat);
+router.delete('/holds/:holdId', releaseSeatHold);
 
 module.exports = router;

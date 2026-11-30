@@ -1,97 +1,56 @@
-'use strict';
-
-const pool = require('../db/pool');
-const bookingRepository = require('../repositories/booking.repository');
-const holdService = require('./hold.service');
 const tripGateway = require('../integration/tripGateway');
 const seatMapGateway = require('../integration/seatMapGateway');
-const { G4_ERR } = require('../constants/errorCodes');
-const { HOLD_STATUS } = require('../constants/statuses');
+const bookingRepository = require('../repositories/booking.repository');
+const seatHoldRepository = require('../repositories/seatHold.repository');
+const holdService = require('./hold.service');
+const bookingLimitService = require('./bookingLimit.service');
 
-function g4Error(code, message, status = 409) {
+function makeError(code, message) {
   const error = new Error(message);
   error.code = code;
-  error.status = status;
   return error;
 }
-const sameId = (a, b) => String(a) === String(b);
 
-function createBookingService(deps = {}) {
-  const dbPool = deps.pool || pool;
-  const bookings = deps.bookingRepository || bookingRepository;
-  const holdsService = deps.holdService || holdService;
-  const trips = deps.tripGateway || tripGateway;
-  const seatsGateway = deps.seatMapGateway || seatMapGateway;
-
-  function getBookingLimitService() {
-    if (deps.bookingLimitService) return deps.bookingLimitService;
-    try { return require('./bookingLimit.service'); } catch (error) {
-      const integrationError = g4Error('G4_INTEGRATION_UNAVAILABLE', 'Booking limit service is not available.', 503);
-      integrationError.cause = error;
-      throw integrationError;
-    }
-  }
-
-  async function confirmBooking({ userId, tripId, seatId, holdId }) {
-    if ([userId, tripId, seatId, holdId].some((value) => value == null)) {
-      throw g4Error(G4_ERR.VALIDATION_FAILED, 'User, trip, seat and hold are required.', 400);
-    }
-    const client = await dbPool.connect();
-    try {
-      await client.query('BEGIN');
-      await holdsService.assertHoldValid({ holdId, userId, tripId, seatId }, client);
-      const limitService = getBookingLimitService();
-      if (!limitService || typeof limitService.assertWithinLimit !== 'function') {
-        throw g4Error('G4_INTEGRATION_UNAVAILABLE', 'M2 booking-limit service must be integrated before bookings can be confirmed.', 503);
-      }
-      await limitService.assertWithinLimit({ userId, tripId }, client);
-      let booking;
-      try {
-        booking = await bookings.insertBooking({ tripId, seatId, userId }, client);
-      } catch (error) {
-        if (error.code === '23505' && /confirmed_booking_per_seat/i.test(error.constraint || '')) {
-          throw g4Error(G4_ERR.SEAT_NOT_AVAILABLE, 'Seat has already been booked.', 409);
-        }
-        throw error;
-      }
-      await (deps.holdRepository || require('../repositories/seatHold.repository')).markHoldStatus(holdId, HOLD_STATUS.CONFIRMED, client);
-      await client.query('COMMIT');
-      return enrichBooking(booking);
-    } catch (error) {
-      try { await client.query('ROLLBACK'); } catch (_rollbackError) { /* Preserve the original failure. */ }
-      throw error;
-    } finally {
-      client.release();
-    }
-  }
-
-  async function enrichBooking(booking) {
-    const result = { ...booking };
-    delete result.userId;
-    try {
-      const trip = await trips.getTripById(booking.tripId);
-      if (trip) {
-        result.routeName = trip.routeName;
-        result.departureTime = trip.departureTime;
-      }
-      const tripSeats = await seatsGateway.getSeatsForTrip(booking.tripId);
-      const seat = tripSeats.find((entry) => sameId(entry.seatId, booking.seatId));
-      if (seat) result.seatNumber = seat.seatNumber;
-    } catch (_gatewayError) {
-      // Adapters may not yet expose display fields; core booking data remains available.
-    }
-    return result;
-  }
-
-  async function getBookingById({ userId, bookingId }) {
-    const booking = await bookings.findBookingById(bookingId);
-    if (!booking || !sameId(booking.userId, userId)) {
-      throw g4Error(G4_ERR.BOOKING_NOT_FOUND, 'Booking was not found.', 404);
-    }
-    return enrichBooking(booking);
-  }
-
-  return { confirmBooking, getBookingById };
+async function addTripAndSeatDetails(booking) {
+  if (!booking) return null;
+  const [trip, seats] = await Promise.all([
+    tripGateway.getTripById(booking.tripId),
+    seatMapGateway.getSeatsForTrip(booking.tripId),
+  ]);
+  const seat = (seats || []).find((item) => String(item.seatId) === String(booking.seatId));
+  return {
+    ...booking,
+    routeName: trip?.routeName,
+    departureTime: trip?.departureTime,
+    seatNumber: seat?.seatNumber,
+  };
 }
 
-module.exports = { ...createBookingService(), createBookingService, g4Error };
+async function confirmBooking({ userId, tripId, seatId, holdId }) {
+  let booking;
+  try {
+    booking = await bookingRepository.withTransaction(async (client) => {
+      await holdService.assertHoldValid({ holdId, userId, tripId, seatId }, client);
+      await bookingLimitService.assertWithinLimit({ userId, tripId }, client);
+      const created = await bookingRepository.insertBooking({
+        bookingRef: bookingRepository.generateBookingRef(), tripId, seatId, userId,
+      }, client);
+      await seatHoldRepository.markHoldStatus(holdId, 'CONFIRMED', client);
+      return created;
+    });
+  } catch (error) {
+    if (error.code === '23505') throw makeError('G4_SEAT_NOT_AVAILABLE', 'This seat is no longer available.');
+    throw error;
+  }
+  return addTripAndSeatDetails(booking);
+}
+
+async function getBookingById({ userId, bookingId }) {
+  const booking = await bookingRepository.findBookingById(bookingId);
+  if (!booking || String(booking.userId) !== String(userId)) {
+    throw makeError('G4_BOOKING_NOT_FOUND', 'Booking was not found.');
+  }
+  return addTripAndSeatDetails(booking);
+}
+
+module.exports = { confirmBooking, getBookingById };
