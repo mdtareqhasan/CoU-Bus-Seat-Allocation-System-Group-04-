@@ -1,21 +1,41 @@
-import React from 'react';
-import BookingConfirmationPage from './pages/BookingConfirmationPage';
-import SeatSelectionPage from './pages/SeatSelectionPage';
+﻿import React from 'react';
+import BookingConfirmationPage from './pages/BookingConfirmationPage.jsx';
+import SeatSelectionPage from './pages/SeatSelectionPage.jsx';
+import TripSearchPage from './pages/TripSearchPage.jsx';
+import MyBookingsPage from './pages/MyBookingsPage.jsx';
 
-// This module is router-library agnostic so the host application can mount it
-// inside its existing router. `path` may be passed by that router; when omitted,
-// the current browser path is used.
-export default function G4Routes({ path, trip, language = 'en' } = {}) {
+/**
+ * M3-owned route components. M5 can mount these in the main app router.
+ */
+export function G4TripSearchRoute(props) {
+  return <TripSearchPage {...props} />;
+}
+
+export function G4MyBookingsRoute(props) {
+  return <MyBookingsPage {...props} />;
+}
+
+// Router-library agnostic module entry; host router can pass `path`.
+export default function G4Routes({ path, trip, language = 'en', ...rest } = {}) {
   const currentPath = path || (typeof window !== 'undefined' ? window.location.pathname : '/');
+
+  if (/\/g4\/my-bookings\/?$/.test(currentPath)) {
+    return <MyBookingsPage language={language} {...rest} />;
+  }
+
   const bookingMatch = currentPath.match(/\/g4\/booking\/([^/]+)\/?$/);
   if (bookingMatch) {
-    return <BookingConfirmationPage bookingId={decodeURIComponent(bookingMatch[1])} language={language} />;
+    return <BookingConfirmationPage bookingId={decodeURIComponent(bookingMatch[1])} language={language} {...rest} />;
   }
 
   const seatMatch = currentPath.match(/\/g4\/trips\/([^/]+)\/seats\/?$/);
   if (seatMatch) {
-    return <SeatSelectionPage trip={trip} tripId={decodeURIComponent(seatMatch[1])} language={language} />;
+    return <SeatSelectionPage trip={trip} tripId={decodeURIComponent(seatMatch[1])} language={language} {...rest} />;
   }
 
-  return <main className="g4-page"><p role="status">Choose a trip to continue to seat selection.</p></main>;
+  if (/\/g4\/(search|trips\/search)\/?$/.test(currentPath)) {
+    return <TripSearchPage language={language} {...rest} />;
+  }
+
+  return <TripSearchPage language={language} {...rest} />;
 }
