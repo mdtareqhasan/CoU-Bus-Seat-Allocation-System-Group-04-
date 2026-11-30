@@ -13,7 +13,22 @@ async function reselect(req, res, next) {
   try {
     const booking = await reselectSeat({ userId, bookingId: params.data.bookingId, ...body.data });
     return res.json({ booking });
-  } catch (error) { return next(error); }
+  } catch (error) {
+    const statusByCode = {
+      G4_FORBIDDEN: 403,
+      G4_BOOKING_NOT_FOUND: 404,
+      G4_HOLD_NOT_FOUND: 404,
+      G4_VALIDATION_FAILED: 400,
+      G4_SEAT_NOT_AVAILABLE: 409,
+      G4_SEAT_HELD_BY_OTHER: 409,
+      G4_HOLD_EXPIRED: 409,
+      G4_BOOKING_WINDOW_CLOSED: 409,
+      G4_TRIP_NOT_BOOKABLE: 409,
+    };
+    const status = statusByCode[error.code];
+    if (status) return res.status(status).json({ error: { code: error.code, message: error.message } });
+    return next(error);
+  }
 }
 
 module.exports = { reselect };

@@ -2,43 +2,65 @@ const tripGateway = require('../integration/tripGateway');
 const bookingRepository = require('../repositories/booking.repository');
 
 const MAX_BOOKINGS_PER_DIRECTION_PER_DAY = 1;
-const BOOKING_LIMIT_REACHED = 'G4_BOOKING_LIMIT_REACHED';
 
-function sameLocalDay(first, second) {
-  const firstDay = String(first).slice(0, 10);
-  const secondDay = String(second).slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(firstDay) && firstDay === secondDay;
+function toDhakaDay(value) {
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const timestamp = new Date(value);
+  if (!Number.isFinite(timestamp.getTime())) return null;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(timestamp);
+  const values = Object.fromEntries(parts.map(({ type, value: partValue }) => [type, partValue]));
+  return values.year + '-' + values.month + '-' + values.day;
+}
+
+function codedError(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
 }
 
 async function countActiveBookingsForDirectionDay({ userId, direction, date }, client) {
-  if (typeof bookingRepository.findActiveBookingsByUser !== 'function') return 0;
+  if (typeof bookingRepository.findActiveBookingsByUser !== 'function') {
+    throw codedError('G4_INTERNAL_ERROR', 'Booking data is unavailable.');
+  }
+  const targetDay = toDhakaDay(date);
+  if (!targetDay || !['TO_CAMPUS', 'FROM_CAMPUS'].includes(direction)) {
+    throw codedError('G4_VALIDATION_FAILED', 'Direction or travel date is invalid.');
+  }
+
   const bookings = await bookingRepository.findActiveBookingsByUser(userId, client);
-  const matches = await Promise.all((bookings || []).map(async (booking) => {
-    const trip = booking.trip || await tripGateway.getTripById(booking.tripId);
-    return trip && trip.direction === direction && sameLocalDay(trip.departureTime, date);
-  }));
+  if (!Array.isArray(bookings)) throw codedError('G4_INTERNAL_ERROR', 'Booking data is unavailable.');
+  const matches = await Promise.all(bookings.filter((booking) => booking.status === 'CONFIRMED')
+    .map(async (booking) => {
+      const trip = booking.trip || await tripGateway.getTripById(booking.tripId);
+      if (!trip || !trip.direction || !trip.departureTime) {
+        throw codedError('G4_INTERNAL_ERROR', 'Booking trip information is unavailable.');
+      }
+      return trip.direction === direction && toDhakaDay(trip.departureTime) === targetDay;
+    }));
   return matches.filter(Boolean).length;
 }
 
 async function assertWithinLimit({ userId, tripId }, client) {
+  if (!client?.query) {
+    throw codedError('G4_INTERNAL_ERROR', 'Booking limit checks require the booking transaction.');
+  }
   const trip = await tripGateway.getTripById(tripId);
-  if (!trip) {
-    const error = new Error('Trip was not found.');
-    error.code = 'G4_TRIP_NOT_BOOKABLE';
-    throw error;
+  if (!trip || !trip.direction || !trip.departureTime) {
+    throw codedError('G4_TRIP_NOT_BOOKABLE', 'Trip was not found or its date information is invalid.');
   }
-  if (client?.query) {
-    const day = String(trip.departureTime).slice(0, 10);
-    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [userId + ':' + trip.direction + ':' + day]);
-  }
+  const day = toDhakaDay(trip.departureTime);
+  if (!day) throw codedError('G4_TRIP_NOT_BOOKABLE', 'Trip date information is invalid.');
+
+  // This lock and the booking count must use the same transaction as insertion.
+  await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [userId + ':' + trip.direction + ':' + day]);
   const count = await countActiveBookingsForDirectionDay({
-    userId, direction: trip.direction, date: trip.departureTime,
+    userId, direction: trip.direction, date: day,
   }, client);
   if (count >= MAX_BOOKINGS_PER_DIRECTION_PER_DAY) {
-    const error = new Error('You already have a booking for this direction and day.');
-    error.code = BOOKING_LIMIT_REACHED;
-    throw error;
+    throw codedError('G4_BOOKING_LIMIT_REACHED', 'You already have a booking for this direction and day.');
   }
 }
 
-module.exports = { assertWithinLimit, countActiveBookingsForDirectionDay };
+module.exports = { assertWithinLimit, countActiveBookingsForDirectionDay, toDhakaDay };
