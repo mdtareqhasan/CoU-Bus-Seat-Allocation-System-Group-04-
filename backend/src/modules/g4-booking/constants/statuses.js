@@ -1,1 +1,7 @@
-﻿// Backend owner implementation placeholder.
+'use strict';
+
+const SEAT_STATUS = Object.freeze({ AVAILABLE: 'AVAILABLE', BOOKED: 'BOOKED', HELD: 'HELD', OUT_OF_SERVICE: 'OUT_OF_SERVICE' });
+const HOLD_STATUS = Object.freeze({ ACTIVE: 'ACTIVE', CONFIRMED: 'CONFIRMED', RELEASED: 'RELEASED', EXPIRED: 'EXPIRED' });
+const BOOKING_STATUS = Object.freeze({ CONFIRMED: 'CONFIRMED', CANCELLED: 'CANCELLED', BOARDED: 'BOARDED', NO_SHOW: 'NO_SHOW' });
+
+module.exports = { SEAT_STATUS, HOLD_STATUS, BOOKING_STATUS };

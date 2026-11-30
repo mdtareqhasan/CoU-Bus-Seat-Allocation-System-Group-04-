@@ -1,1 +1,8 @@
-﻿// Backend owner implementation placeholder.
+'use strict';
+
+module.exports = Object.freeze({
+  HOLD_DURATION_MINUTES: 5,
+  HOLD_SWEEP_INTERVAL_SECONDS: 30,
+  MAX_ACTIVE_BOOKINGS_PER_DIRECTION_PER_DAY: 1,
+  BOOKING_REF_PREFIX: 'CB-',
+});
