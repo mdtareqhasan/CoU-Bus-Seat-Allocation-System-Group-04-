@@ -1,1 +1,19 @@
-﻿{}
+{
+  "seatMap": "Bus seat map",
+  "chooseSeat": "Choose your seat",
+  "available": "Available",
+  "selected": "Selected",
+  "heldByYou": "Held by you",
+  "held": "Held",
+  "booked": "Booked",
+  "outOfService": "Out of service",
+  "refresh": "Refresh",
+  "confirmBooking": "Confirm booking",
+  "releaseSeat": "Release seat",
+  "seatHeldFor": "Seat held for",
+  "holdExpired": "Hold expired",
+  "bookingReference": "Booking reference",
+  "fareUnavailable": "Not provided by the current API",
+  "changeSeat": "Change your seat",
+  "confirmSeatChange": "Confirm seat change"
+}
