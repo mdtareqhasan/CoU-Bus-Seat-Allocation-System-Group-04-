@@ -1,1 +1,26 @@
-﻿{}
+﻿{
+  "tripSearchTitle": "Search Trips",
+  "tripSearchSubtitle": "Select route, direction, and date to find bookable trips.",
+  "myBookingsTitle": "My Bookings",
+  "myBookingsSubtitle": "View your upcoming confirmed bookings.",
+  "route": "Route",
+  "direction": "Direction",
+  "date": "Date",
+  "search": "Search",
+  "searching": "Searching...",
+  "toCampus": "To Campus",
+  "fromCampus": "From Campus",
+  "allRoutes": "All routes",
+  "capacity": "Capacity",
+  "remaining": "Remaining",
+  "booked": "Booked",
+  "select": "View Seats",
+  "closed": "Booking Closed",
+  "loading": "Loading...",
+  "refresh": "Refresh",
+  "noBookings": "No upcoming bookings.",
+  "bookingRef": "Booking Ref",
+  "seat": "Seat",
+  "status": "Status",
+  "reselect": "Reselect Seat"
+}

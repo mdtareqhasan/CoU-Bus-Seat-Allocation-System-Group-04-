@@ -1,1 +1,26 @@
-﻿{}
+﻿{
+  "tripSearchTitle": "ট্রিপ খুঁজুন",
+  "tripSearchSubtitle": "রুট, দিক এবং তারিখ নির্বাচন করে বুকযোগ্য ট্রিপ দেখুন।",
+  "myBookingsTitle": "আমার বুকিং",
+  "myBookingsSubtitle": "আপনার আসন্ন নিশ্চিত বুকিংগুলো এখানে দেখুন।",
+  "route": "রুট",
+  "direction": "দিক",
+  "date": "তারিখ",
+  "search": "খুঁজুন",
+  "searching": "খোঁজা হচ্ছে...",
+  "toCampus": "ক্যাম্পাসে",
+  "fromCampus": "ক্যাম্পাস থেকে",
+  "allRoutes": "সব রুট",
+  "capacity": "ধারণক্ষমতা",
+  "remaining": "খালি আসন",
+  "booked": "বুকড",
+  "select": "আসন দেখুন",
+  "closed": "বুকিং বন্ধ",
+  "loading": "লোড হচ্ছে...",
+  "refresh": "রিফ্রেশ",
+  "noBookings": "কোনো আসন্ন বুকিং নেই।",
+  "bookingRef": "বুকিং রেফারেন্স",
+  "seat": "আসন",
+  "status": "স্ট্যাটাস",
+  "reselect": "আসন পরিবর্তন"
+}
