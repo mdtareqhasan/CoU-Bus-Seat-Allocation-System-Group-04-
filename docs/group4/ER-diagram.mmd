@@ -1,0 +1,29 @@
+erDiagram
+    USERS ||--o{ SEAT_HOLDS : creates
+    TRIPS ||--o{ SEAT_HOLDS : has
+    SEATS ||--o{ SEAT_HOLDS : held
+    USERS ||--o{ BOOKINGS : owns
+    TRIPS ||--o{ BOOKINGS : contains
+    SEATS ||--o{ BOOKINGS : assigned
+    USERS { bigint user_id PK }
+    TRIPS { bigint trip_id PK }
+    SEATS { bigint seat_id PK }
+    SEAT_HOLDS {
+        uuid hold_id PK
+        bigint trip_id FK
+        bigint seat_id FK
+        bigint user_id FK
+        varchar status
+        timestamptz expires_at
+        timestamptz created_at
+    }
+    BOOKINGS {
+        uuid booking_id PK
+        varchar booking_ref UK
+        bigint trip_id FK
+        bigint seat_id FK
+        bigint user_id FK
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }

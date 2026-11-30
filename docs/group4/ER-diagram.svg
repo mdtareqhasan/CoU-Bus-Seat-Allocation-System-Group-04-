@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="650" viewBox="0 0 1100 650" role="img" aria-labelledby="title desc">
+  <title id="title">Group 4 booking ER diagram</title>
+  <desc id="desc">Bookings and seat holds connect users, trips, and seats. Users, trips, and seats are owned by other groups.</desc>
+  <style>text{font-family:Arial,sans-serif;fill:#172b4d}.title{font-size:27px;font-weight:700}.entity{fill:#f5f8fc;stroke:#335b8e;stroke-width:2}.owned{fill:#edf6f2;stroke:#43806a;stroke-width:2}.head{font-size:19px;font-weight:700}.field{font-size:15px}.edge{stroke:#65758b;stroke-width:2;fill:none}.label{font-size:14px;fill:#41536b}</style>
+  <text x="40" y="45" class="title">Group 4 booking data relationships</text>
+  <rect x="60" y="100" width="260" height="130" rx="9" class="owned"/><text x="82" y="135" class="head">USERS (Group 1)</text><text x="82" y="170" class="field">PK user_id</text>
+  <rect x="420" y="100" width="260" height="130" rx="9" class="owned"/><text x="442" y="135" class="head">TRIPS (Group 2)</text><text x="442" y="170" class="field">PK trip_id</text>
+  <rect x="780" y="100" width="260" height="130" rx="9" class="owned"/><text x="802" y="135" class="head">SEATS (Group 3)</text><text x="802" y="170" class="field">PK seat_id</text>
+  <rect x="230" y="360" width="300" height="220" rx="9" class="entity"/><text x="254" y="397" class="head">SEAT_HOLDS</text><text x="254" y="435" class="field">PK hold_id (UUID)</text><text x="254" y="465" class="field">FK trip_id, seat_id, user_id</text><text x="254" y="495" class="field">status, expires_at, created_at</text>
+  <rect x="610" y="360" width="340" height="220" rx="9" class="entity"/><text x="634" y="397" class="head">BOOKINGS</text><text x="634" y="435" class="field">PK booking_id (UUID), UK booking_ref</text><text x="634" y="465" class="field">FK trip_id, seat_id, user_id</text><text x="634" y="495" class="field">status, created_at, updated_at</text>
+  <path d="M190 230 L330 360 M550 230 L420 360 M910 230 L480 360 M235 230 L700 360 M550 230 L790 360 M910 230 L850 360" class="edge"/>
+  <text x="90" y="292" class="label">1 : many</text><text x="460" y="292" class="label">1 : many</text><text x="835" y="292" class="label">1 : many</text>
+  <text x="60" y="625" class="label">Green entities are owned by other groups. Partial unique indexes enforce one active hold and one confirmed booking per trip/seat.</text>
+</svg>

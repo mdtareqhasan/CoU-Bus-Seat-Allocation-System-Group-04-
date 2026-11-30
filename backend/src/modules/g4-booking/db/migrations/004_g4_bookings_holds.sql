@@ -1,0 +1,1 @@
+﻿-- M1 implementation placeholder. Coordinate table names with Groups 1–3.

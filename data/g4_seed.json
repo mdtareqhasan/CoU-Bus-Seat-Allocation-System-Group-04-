@@ -1,0 +1,549 @@
+﻿{
+    "routes":  [
+                   {
+                       "routeId":  1,
+                       "routeName":  "Campus - Kandirpar"
+                   },
+                   {
+                       "routeId":  2,
+                       "routeName":  "Campus - Shashongacha"
+                   },
+                   {
+                       "routeId":  3,
+                       "routeName":  "Campus - Jangalia"
+                   }
+               ],
+    "trips":  [
+                  {
+                      "tripId":  101,
+                      "routeId":  1,
+                      "routeName":  "Campus - Kandirpar",
+                      "direction":  "TO_CAMPUS",
+                      "departureTime":  "2026-12-01T07:30:00+06:00",
+                      "bookingCloseTime":  "2026-12-01T06:30:00+06:00",
+                      "capacity":  40,
+                      "booked":  31,
+                      "remaining":  9,
+                      "bookingOpen":  true
+                  },
+                  {
+                      "tripId":  102,
+                      "routeId":  1,
+                      "routeName":  "Campus - Kandirpar",
+                      "direction":  "FROM_CAMPUS",
+                      "departureTime":  "2026-12-01T16:30:00+06:00",
+                      "bookingCloseTime":  "2026-12-01T15:30:00+06:00",
+                      "capacity":  40,
+                      "booked":  27,
+                      "remaining":  13,
+                      "bookingOpen":  true
+                  },
+                  {
+                      "tripId":  201,
+                      "routeId":  2,
+                      "routeName":  "Campus - Shashongacha",
+                      "direction":  "TO_CAMPUS",
+                      "departureTime":  "2026-12-01T07:45:00+06:00",
+                      "bookingCloseTime":  "2026-12-01T06:45:00+06:00",
+                      "capacity":  40,
+                      "booked":  30,
+                      "remaining":  10,
+                      "bookingOpen":  true
+                  },
+                  {
+                      "tripId":  202,
+                      "routeId":  2,
+                      "routeName":  "Campus - Shashongacha",
+                      "direction":  "FROM_CAMPUS",
+                      "departureTime":  "2026-12-01T16:45:00+06:00",
+                      "bookingCloseTime":  "2026-12-01T15:45:00+06:00",
+                      "capacity":  40,
+                      "booked":  36,
+                      "remaining":  4,
+                      "bookingOpen":  true
+                  },
+                  {
+                      "tripId":  301,
+                      "routeId":  3,
+                      "routeName":  "Campus - Jangalia",
+                      "direction":  "TO_CAMPUS",
+                      "departureTime":  "2026-12-01T08:00:00+06:00",
+                      "bookingCloseTime":  "2026-12-01T07:00:00+06:00",
+                      "capacity":  40,
+                      "booked":  22,
+                      "remaining":  18,
+                      "bookingOpen":  true
+                  },
+                  {
+                      "tripId":  302,
+                      "routeId":  3,
+                      "routeName":  "Campus - Jangalia",
+                      "direction":  "FROM_CAMPUS",
+                      "departureTime":  "2026-12-01T17:00:00+06:00",
+                      "bookingCloseTime":  "2026-12-01T16:00:00+06:00",
+                      "capacity":  40,
+                      "booked":  33,
+                      "remaining":  7,
+                      "bookingOpen":  true
+                  }
+              ],
+    "layout":  {
+                   "rows":  10,
+                   "cols":  5,
+                   "aisleAfterCol":  2,
+                   "driver":  {
+                                  "row":  0,
+                                  "col":  0
+                              },
+                   "doors":  [
+                                 {
+                                     "row":  0,
+                                     "col":  4
+                                 }
+                             ]
+               },
+    "seats":  [
+                  {
+                      "seatId":  5001,
+                      "seatNumber":  "A1",
+                      "row":  1,
+                      "col":  1,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5002,
+                      "seatNumber":  "A2",
+                      "row":  1,
+                      "col":  2,
+                      "category":  "GENERAL",
+                      "status":  "BOOKED",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5003,
+                      "seatNumber":  "A4",
+                      "row":  1,
+                      "col":  4,
+                      "category":  "GENERAL",
+                      "status":  "HELD",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5004,
+                      "seatNumber":  "A5",
+                      "row":  1,
+                      "col":  5,
+                      "category":  "GENERAL",
+                      "status":  "OUT_OF_SERVICE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5005,
+                      "seatNumber":  "B1",
+                      "row":  2,
+                      "col":  1,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5006,
+                      "seatNumber":  "B2",
+                      "row":  2,
+                      "col":  2,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5007,
+                      "seatNumber":  "B4",
+                      "row":  2,
+                      "col":  4,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5008,
+                      "seatNumber":  "B5",
+                      "row":  2,
+                      "col":  5,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5009,
+                      "seatNumber":  "C1",
+                      "row":  3,
+                      "col":  1,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5010,
+                      "seatNumber":  "C2",
+                      "row":  3,
+                      "col":  2,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5011,
+                      "seatNumber":  "C4",
+                      "row":  3,
+                      "col":  4,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5012,
+                      "seatNumber":  "C5",
+                      "row":  3,
+                      "col":  5,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5013,
+                      "seatNumber":  "D1",
+                      "row":  4,
+                      "col":  1,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5014,
+                      "seatNumber":  "D2",
+                      "row":  4,
+                      "col":  2,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5015,
+                      "seatNumber":  "D4",
+                      "row":  4,
+                      "col":  4,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5016,
+                      "seatNumber":  "D5",
+                      "row":  4,
+                      "col":  5,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5017,
+                      "seatNumber":  "E1",
+                      "row":  5,
+                      "col":  1,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5018,
+                      "seatNumber":  "E2",
+                      "row":  5,
+                      "col":  2,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5019,
+                      "seatNumber":  "E4",
+                      "row":  5,
+                      "col":  4,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5020,
+                      "seatNumber":  "E5",
+                      "row":  5,
+                      "col":  5,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5021,
+                      "seatNumber":  "F1",
+                      "row":  6,
+                      "col":  1,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5022,
+                      "seatNumber":  "F2",
+                      "row":  6,
+                      "col":  2,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5023,
+                      "seatNumber":  "F4",
+                      "row":  6,
+                      "col":  4,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5024,
+                      "seatNumber":  "F5",
+                      "row":  6,
+                      "col":  5,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5025,
+                      "seatNumber":  "G1",
+                      "row":  7,
+                      "col":  1,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5026,
+                      "seatNumber":  "G2",
+                      "row":  7,
+                      "col":  2,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5027,
+                      "seatNumber":  "G4",
+                      "row":  7,
+                      "col":  4,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5028,
+                      "seatNumber":  "G5",
+                      "row":  7,
+                      "col":  5,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5029,
+                      "seatNumber":  "H1",
+                      "row":  8,
+                      "col":  1,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5030,
+                      "seatNumber":  "H2",
+                      "row":  8,
+                      "col":  2,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5031,
+                      "seatNumber":  "H4",
+                      "row":  8,
+                      "col":  4,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5032,
+                      "seatNumber":  "H5",
+                      "row":  8,
+                      "col":  5,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5033,
+                      "seatNumber":  "I1",
+                      "row":  9,
+                      "col":  1,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5034,
+                      "seatNumber":  "I2",
+                      "row":  9,
+                      "col":  2,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5035,
+                      "seatNumber":  "I4",
+                      "row":  9,
+                      "col":  4,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5036,
+                      "seatNumber":  "I5",
+                      "row":  9,
+                      "col":  5,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5037,
+                      "seatNumber":  "J1",
+                      "row":  10,
+                      "col":  1,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5038,
+                      "seatNumber":  "J2",
+                      "row":  10,
+                      "col":  2,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5039,
+                      "seatNumber":  "J4",
+                      "row":  10,
+                      "col":  4,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  },
+                  {
+                      "seatId":  5040,
+                      "seatNumber":  "J5",
+                      "row":  10,
+                      "col":  5,
+                      "category":  "GENERAL",
+                      "status":  "AVAILABLE",
+                      "heldByMe":  false
+                  }
+              ],
+    "users":  [
+                  {
+                      "userId":  1001,
+                      "name":  "Test User 01"
+                  },
+                  {
+                      "userId":  1002,
+                      "name":  "Test User 02"
+                  },
+                  {
+                      "userId":  1003,
+                      "name":  "Test User 03"
+                  },
+                  {
+                      "userId":  1004,
+                      "name":  "Test User 04"
+                  },
+                  {
+                      "userId":  1005,
+                      "name":  "Test User 05"
+                  },
+                  {
+                      "userId":  1006,
+                      "name":  "Test User 06"
+                  },
+                  {
+                      "userId":  1007,
+                      "name":  "Test User 07"
+                  },
+                  {
+                      "userId":  1008,
+                      "name":  "Test User 08"
+                  },
+                  {
+                      "userId":  1009,
+                      "name":  "Test User 09"
+                  },
+                  {
+                      "userId":  1010,
+                      "name":  "Test User 10"
+                  },
+                  {
+                      "userId":  1011,
+                      "name":  "Test User 11"
+                  },
+                  {
+                      "userId":  1012,
+                      "name":  "Test User 12"
+                  },
+                  {
+                      "userId":  1013,
+                      "name":  "Test User 13"
+                  },
+                  {
+                      "userId":  1014,
+                      "name":  "Test User 14"
+                  },
+                  {
+                      "userId":  1015,
+                      "name":  "Test User 15"
+                  },
+                  {
+                      "userId":  1016,
+                      "name":  "Test User 16"
+                  },
+                  {
+                      "userId":  1017,
+                      "name":  "Test User 17"
+                  },
+                  {
+                      "userId":  1018,
+                      "name":  "Test User 18"
+                  },
+                  {
+                      "userId":  1019,
+                      "name":  "Test User 19"
+                  },
+                  {
+                      "userId":  1020,
+                      "name":  "Test User 20"
+                  }
+              ]
+}

@@ -1,0 +1,1 @@
+﻿// Frontend owner implementation placeholder.

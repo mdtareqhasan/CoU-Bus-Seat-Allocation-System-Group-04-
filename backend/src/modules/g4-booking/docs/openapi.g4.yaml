@@ -1,0 +1,216 @@
+openapi: 3.0.3
+info:
+  title: CoU Bus Seat Allocation Group 4 API
+  version: 1.0.0
+  description: Seat search, availability, holds, booking, upcoming bookings and seat reselection.
+servers:
+  - url: /api/g4
+security:
+  - bearerAuth: []
+paths:
+  /trips/search:
+    get:
+      summary: Search bookable trips
+      parameters:
+        - { in: query, name: routeId, schema: { type: integer } }
+        - { in: query, name: direction, schema: { type: string, enum: [TO_CAMPUS, FROM_CAMPUS] } }
+        - { in: query, name: date, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Matching trips
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [trips]
+                properties:
+                  trips:
+                    type: array
+                    items: { $ref: '#/components/schemas/Trip' }
+        default: { $ref: '#/components/responses/Error' }
+  /trips/{tripId}/seats:
+    get:
+      summary: Get seat map and current seat states
+      parameters:
+        - { $ref: '#/components/parameters/TripId' }
+      responses:
+        '200':
+          description: Seat map
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tripId, serverTime, layout, seats]
+                properties:
+                  tripId: { type: integer }
+                  serverTime: { type: string, format: date-time }
+                  layout: { type: object, additionalProperties: true }
+                  seats: { type: array, items: { $ref: '#/components/schemas/Seat' } }
+        default: { $ref: '#/components/responses/Error' }
+  /trips/{tripId}/seats/{seatId}/hold:
+    post:
+      summary: Hold a seat temporarily
+      parameters:
+        - { $ref: '#/components/parameters/TripId' }
+        - { in: path, name: seatId, required: true, schema: { type: integer } }
+      responses:
+        '201':
+          description: Seat held
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  holdId: { type: string, format: uuid }
+                  tripId: { type: integer }
+                  seatId: { type: integer }
+                  expiresAt: { type: string, format: date-time }
+                  serverTime: { type: string, format: date-time }
+        default: { $ref: '#/components/responses/Error' }
+  /holds/{holdId}:
+    delete:
+      summary: Release a seat hold
+      parameters:
+        - { in: path, name: holdId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Hold released }
+        default: { $ref: '#/components/responses/Error' }
+  /bookings:
+    post:
+      summary: Confirm a held seat booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tripId, seatId, holdId]
+              properties:
+                tripId: { type: integer }
+                seatId: { type: integer }
+                holdId: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Booking confirmed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking: { $ref: '#/components/schemas/Booking' }
+        default: { $ref: '#/components/responses/Error' }
+  /bookings/upcoming:
+    get:
+      summary: List the authenticated user's upcoming bookings
+      responses:
+        '200':
+          description: Upcoming bookings sorted by departure time
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bookings: { type: array, items: { $ref: '#/components/schemas/Booking' } }
+        default: { $ref: '#/components/responses/Error' }
+  /bookings/{bookingId}:
+    get:
+      summary: Read a booking owned by the authenticated user
+      parameters:
+        - { in: path, name: bookingId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Booking details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking: { $ref: '#/components/schemas/Booking' }
+        default: { $ref: '#/components/responses/Error' }
+  /bookings/{bookingId}/reselect:
+    post:
+      summary: Change seat while the booking window is open
+      parameters:
+        - { in: path, name: bookingId, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [newSeatId, newHoldId]
+              properties:
+                newSeatId: { type: integer }
+                newHoldId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking: { $ref: '#/components/schemas/Booking' }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    TripId:
+      in: path
+      name: tripId
+      required: true
+      schema: { type: integer }
+  responses:
+    Error:
+      description: Standard G4 API error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [code, message]
+                properties:
+                  code: { type: string, example: G4_SEAT_NOT_AVAILABLE }
+                  message: { type: string }
+  schemas:
+    Trip:
+      type: object
+      required: [tripId, routeId, routeName, direction, departureTime, bookingCloseTime, capacity, booked, remaining, bookingOpen]
+      properties:
+        tripId: { type: integer }
+        routeId: { type: integer }
+        routeName: { type: string }
+        direction: { type: string, enum: [TO_CAMPUS, FROM_CAMPUS] }
+        departureTime: { type: string, format: date-time }
+        bookingCloseTime: { type: string, format: date-time }
+        capacity: { type: integer }
+        booked: { type: integer }
+        remaining: { type: integer }
+        bookingOpen: { type: boolean }
+    Seat:
+      type: object
+      required: [seatId, seatNumber, row, col, category, status, heldByMe]
+      properties:
+        seatId: { type: integer }
+        seatNumber: { type: string }
+        row: { type: integer }
+        col: { type: integer }
+        category: { type: string }
+        status: { type: string, enum: [AVAILABLE, BOOKED, HELD, OUT_OF_SERVICE] }
+        heldByMe: { type: boolean }
+    Booking:
+      type: object
+      properties:
+        bookingId: { type: string, format: uuid }
+        bookingRef: { type: string, example: CB-7K2M9Q }
+        status: { type: string, enum: [CONFIRMED, CANCELLED, BOARDED, NO_SHOW] }
+        tripId: { type: integer }
+        routeName: { type: string }
+        departureTime: { type: string, format: date-time }
+        seatId: { type: integer }
+        seatNumber: { type: string }
+        createdAt: { type: string, format: date-time }
