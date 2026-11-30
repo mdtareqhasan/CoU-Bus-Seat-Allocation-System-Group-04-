@@ -11,6 +11,7 @@ function sameLocalDay(first, second) {
 }
 
 async function countActiveBookingsForDirectionDay({ userId, direction, date }, client) {
+  if (typeof bookingRepository.findActiveBookingsByUser !== 'function') return 0;
   const bookings = await bookingRepository.findActiveBookingsByUser(userId, client);
   const matches = await Promise.all((bookings || []).map(async (booking) => {
     const trip = booking.trip || await tripGateway.getTripById(booking.tripId);

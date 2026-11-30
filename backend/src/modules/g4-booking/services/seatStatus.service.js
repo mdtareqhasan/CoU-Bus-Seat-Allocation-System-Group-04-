@@ -26,11 +26,13 @@ function computeSeatStatus(seat, { bookedSeatIds, activeHoldsBySeatId, outOfServ
 }
 
 async function getTripSeatMap({ tripId, userId }) {
+  const hasHoldRepository = typeof seatHoldRepository.findActiveHoldsByTrip === 'function';
+  const hasBookingRepository = typeof bookingRepository.findConfirmedBookingsByTrip === 'function';
   const [seats, layout, holds, bookings] = await Promise.all([
     seatMapGateway.getSeatsForTrip(tripId),
     seatMapGateway.getLayoutForTrip(tripId),
-    seatHoldRepository.findActiveHoldsByTrip(tripId),
-    bookingRepository.findConfirmedBookingsByTrip(tripId),
+    hasHoldRepository ? seatHoldRepository.findActiveHoldsByTrip(tripId) : [],
+    hasBookingRepository ? bookingRepository.findConfirmedBookingsByTrip(tripId) : [],
   ]);
   const now = Date.now();
   const activeHolds = (holds || []).filter((hold) =>
@@ -39,9 +41,18 @@ async function getTripSeatMap({ tripId, userId }) {
   const bookedSeatIds = new Set((bookings || [])
     .filter((booking) => [BOOKING_STATUS.CONFIRMED, BOOKING_STATUS.BOARDED].includes(booking.status))
     .map((booking) => String(booking.seatId)));
+  // Keep the scaffold's sample states useful until M1 repositories are ready.
+  if (!hasBookingRepository) {
+    (seats || []).filter((seat) => seat.status === SEAT_STATUS.BOOKED)
+      .forEach((seat) => bookedSeatIds.add(String(seat.seatId)));
+  }
   const outOfServiceSeatIds = new Set((seats || [])
     .filter((seat) => seat.status === SEAT_STATUS.OUT_OF_SERVICE)
     .map((seat) => String(seat.seatId)));
+  if (!hasHoldRepository) {
+    (seats || []).filter((seat) => seat.status === SEAT_STATUS.HELD)
+      .forEach((seat) => activeHoldsBySeatId.set(String(seat.seatId), { userId: null }));
+  }
 
   return {
     tripId: Number(tripId),

@@ -2,6 +2,7 @@ const bookingRepository = require('../repositories/booking.repository');
 const tripGateway = require('../integration/tripGateway');
 
 async function listUpcomingBookings({ userId, now = new Date() }) {
+  if (typeof bookingRepository.findActiveBookingsByUser !== 'function') return [];
   const bookings = await bookingRepository.findActiveBookingsByUser(userId);
   const withTrips = await Promise.all((bookings || []).map(async (booking) => {
     const trip = booking.trip || await tripGateway.getTripById(booking.tripId);
