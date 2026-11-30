@@ -41,15 +41,15 @@ async function getTripSeatMap({ tripId, userId }) {
   const bookedSeatIds = new Set((bookings || [])
     .filter((booking) => [BOOKING_STATUS.CONFIRMED, BOOKING_STATUS.BOARDED].includes(booking.status))
     .map((booking) => String(booking.seatId)));
-  // Keep the scaffold's sample states useful until M1 repositories are ready.
-  if (!hasBookingRepository) {
+  // Keep scaffold seat states visible when the database has no records yet.
+  if (!(bookings || []).length) {
     (seats || []).filter((seat) => seat.status === SEAT_STATUS.BOOKED)
       .forEach((seat) => bookedSeatIds.add(String(seat.seatId)));
   }
   const outOfServiceSeatIds = new Set((seats || [])
     .filter((seat) => seat.status === SEAT_STATUS.OUT_OF_SERVICE)
     .map((seat) => String(seat.seatId)));
-  if (!hasHoldRepository) {
+  if (!(holds || []).length) {
     (seats || []).filter((seat) => seat.status === SEAT_STATUS.HELD)
       .forEach((seat) => activeHoldsBySeatId.set(String(seat.seatId), { userId: null }));
   }

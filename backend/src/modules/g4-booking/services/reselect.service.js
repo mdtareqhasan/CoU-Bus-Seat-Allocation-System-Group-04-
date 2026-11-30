@@ -12,7 +12,8 @@ async function reselectSeat({ userId, bookingId, newSeatId, newHoldId }) {
   }
 
   return bookingRepository.withTransaction(async (client) => {
-    const booking = await bookingRepository.findBookingById(bookingId, client);
+    const findBooking = bookingRepository.lockBookingById || bookingRepository.findBookingById;
+    const booking = await findBooking(bookingId, client);
     if (!booking || String(booking.userId) !== String(userId)) {
       const error = new Error('Booking was not found.');
       error.code = 'G4_BOOKING_NOT_FOUND';

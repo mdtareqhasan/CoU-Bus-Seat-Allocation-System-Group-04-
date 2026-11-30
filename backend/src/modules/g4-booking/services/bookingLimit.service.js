@@ -27,6 +27,10 @@ async function assertWithinLimit({ userId, tripId }, client) {
     error.code = 'G4_TRIP_NOT_BOOKABLE';
     throw error;
   }
+  if (client?.query) {
+    const day = String(trip.departureTime).slice(0, 10);
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [userId + ':' + trip.direction + ':' + day]);
+  }
   const count = await countActiveBookingsForDirectionDay({
     userId, direction: trip.direction, date: trip.departureTime,
   }, client);
