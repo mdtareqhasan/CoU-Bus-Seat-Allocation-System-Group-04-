@@ -31,3 +31,11 @@ SELECT 5000 + ((r - 1) * 4) + c.ordinal, chr(64 + r) || c.col_no::text, r, c.col
 FROM generate_series(1, 10) AS r
 CROSS JOIN (VALUES (1,1),(2,2),(3,4),(4,5)) AS c(ordinal, col_no)
 ON CONFLICT (seat_id) DO NOTHING;
+
+-- Local demo records make the seat map show BOOKED and HELD states immediately.
+INSERT INTO bookings (booking_ref, trip_id, seat_id, user_id, status)
+VALUES ('CB-DEMO02', 101, 5002, 1002, 'CONFIRMED')
+ON CONFLICT DO NOTHING;
+INSERT INTO seat_holds (hold_id, trip_id, seat_id, user_id, status, expires_at)
+VALUES ('00000000-0000-4000-8000-000000000003', 101, 5003, 1003, 'ACTIVE', '2099-12-31T23:59:59Z')
+ON CONFLICT DO NOTHING;

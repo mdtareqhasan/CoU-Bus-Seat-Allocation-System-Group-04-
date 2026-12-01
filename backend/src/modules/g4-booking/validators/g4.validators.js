@@ -21,7 +21,7 @@ function validateHoldParams(params) {
 
 function validateConfirmBody(body) {
   return z.object({ tripId: positiveId, seatId: positiveId, holdId: z.string().uuid() })
-    .strict().safeParse(body);
+    .strip().safeParse(body);
 }
 
 function validateReselectBody(body) {

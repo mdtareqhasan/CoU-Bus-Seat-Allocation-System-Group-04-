@@ -1,94 +1,103 @@
 # CoU Bus Seat Allocation
 
-Group 4 builds the seat search, seat selection, temporary hold, booking confirmation, upcoming bookings, and seat reselection flow for the CoU Bus Seat Allocation System.
+Group 4's seat reservation module for Comilla University. Riders can search trips, view the seat map, hold a seat, confirm a booking, view upcoming bookings, and reselect a seat.
 
-## Technology
+## Stack
 
-- **Frontend:** React
-- **Backend:** Node.js with Express
-- **Database:** PostgreSQL
-- **API:** REST under `/api/g4`, authenticated with the existing JWT
-- **API documentation:** OpenAPI 3 and Swagger UI
+- React + Vite frontend
+- Node.js + Express REST API
+- PostgreSQL booking storage
+- OpenAPI 3 specification with Swagger UI
 
-## Current project status
+## Run locally
 
-This workspace contains the Group 4 scaffold and integration artifacts. The real application entry points and Git repository are not included here, and the M1–M4 feature implementations are still pending. Placeholder files show where each member should add their work.
+Requirements: Node.js 20+, npm, and Docker Desktop with Compose. If you already have PostgreSQL, you can use it instead of Docker and keep the `DATABASE_URL` in `.env` in sync.
 
-The React + Node.js stack is final. Before connecting the module to the other groups, agree on the exact trip and seat-map fields with Groups 2 and 3.
+1. Install JavaScript dependencies:
 
-## What is included
+   ```powershell
+   npm.cmd install
+   ```
 
-| Location | Contents |
-|---|---|
-| `backend/src/modules/g4-booking/` | Express router, Swagger UI route, Group 2/3 fixture gateways, OpenAPI spec, seed SQL, and backend owner folders |
-| `frontend/src/modules/g4-booking/` | React route placeholder, MSW mock handlers, and frontend owner folders |
-| `data/g4_seed.json` | Sample routes, trips, a 40-seat layout, and 20 test users |
-| `docs/group4/API-contract.md` | Endpoint paths, payloads, and response shapes |
-| `docs/group4/ER-diagram.svg` | Booking and seat-hold entity relationship diagram |
-| `docs/group4/TEST-REPORT.md` | Checklist and template for recording test results |
-| `tests/g4-booking/` | Jest tests for the temporary fixture gateways |
+2. Create a local environment file:
 
-## Quick start
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-Use Node.js 20 or newer. From the project root:
+   `.env` enables a local demo identity (`userId=1001`) for this standalone project. This is for local development only. In the full application, replace it with the university app's JWT middleware.
 
-```bash
-npm install
+3. Start the local PostgreSQL service:
+
+   ```powershell
+   docker compose up -d db
+   ```
+
+4. Create the Group 4 tables and sample fixtures:
+
+   ```powershell
+   npm.cmd run db:setup
+   ```
+
+   This applies the G4 migration and inserts isolated sample fixture tables. It does not drop or reset existing tables.
+
+5. Start the API and web app in two terminals, or together:
+
+   ```powershell
+   npm.cmd run dev
+   ```
+
+Open **http://localhost:5173**. The API health endpoint is **http://localhost:3000/health** and Swagger UI is **http://localhost:3000/api/g4/docs**. The Vite server proxies `/api` calls to Express.
+
+The fixture trip date is set to tomorrow at runtime in Dhaka time. To see trips, leave the date blank or choose tomorrow's date.
+
+## Useful commands
+
+```powershell
+npm.cmd test                 # Jest unit and app tests
+npm.cmd run docs:validate    # Validate the OpenAPI document
+npm.cmd run build            # Build the React frontend for production
+npm.cmd run dev:backend      # Run only Express
+npm.cmd run dev:frontend     # Run only Vite
 ```
 
-Copy `.env.example` to `.env`, then set the database URL and the environment values required by the main application. Never commit `.env` or real credentials.
+The optional PostgreSQL integration suite is skipped unless `G4_TEST_DATABASE_URL` points to a disposable local database ending in `_test` and `G4_ALLOW_TEST_DB_RESET=YES` is explicitly set. It truncates booking tables in that dedicated test database.
 
-The module router is exported from `backend/src/modules/g4-booking/index.js`. In the main Express app, mount it at `/api/g4`. If the main app applies JWT authentication globally, keep that middleware in front of the G4 router. Swagger UI is available at `/api/g4/docs` after the router is mounted.
+## API routes
 
-Mount `frontend/src/modules/g4-booking/g4Routes.jsx` from the main React router when the M3 and M4 pages are ready. Set `VITE_API_BASE_URL` to the API base URL expected by the frontend API client.
+All G4 endpoints are under `/api/g4`. The standalone app uses a development-only local demo identity; connect the real app's JWT middleware before deployment.
 
-## API overview
-
-Every endpoint uses a bearer JWT. Errors follow this shape:
-
-```json
-{
-  "error": {
-    "code": "G4_SEAT_NOT_AVAILABLE",
-    "message": "Seat is not available."
-  }
-}
-```
-
-| Method | Endpoint | Purpose |
+| Method | Route | Description |
 |---|---|---|
-| `GET` | `/api/g4/trips/search` | Search bookable trips |
-| `GET` | `/api/g4/trips/:tripId/seats` | Read a trip's seat map and seat statuses |
-| `POST` | `/api/g4/trips/:tripId/seats/:seatId/hold` | Temporarily hold a seat |
-| `DELETE` | `/api/g4/holds/:holdId` | Release a hold |
-| `POST` | `/api/g4/bookings` | Confirm a booking from a valid hold |
-| `GET` | `/api/g4/bookings/:bookingId` | Read a booking |
-| `GET` | `/api/g4/bookings/upcoming` | List upcoming bookings |
-| `POST` | `/api/g4/bookings/:bookingId/reselect` | Change a booked seat while allowed |
+| `GET` | `/trips/search` | Search bookable trips |
+| `GET` | `/trips/:tripId/seats` | Get a trip's seat map and availability |
+| `POST` | `/trips/:tripId/seats/:seatId/hold` | Hold a seat for five minutes |
+| `DELETE` | `/holds/:holdId` | Release a seat hold |
+| `POST` | `/bookings` | Confirm a held seat |
+| `GET` | `/bookings/:bookingId` | Read one booking |
+| `GET` | `/bookings/upcoming` | List upcoming bookings |
+| `POST` | `/bookings/:bookingId/reselect` | Change a booking's seat |
 
-See [the full API contract](docs/group4/API-contract.md) and [OpenAPI spec](backend/src/modules/g4-booking/docs/openapi.g4.yaml) for request parameters and response details.
+Full request and response shapes are in [the API contract](docs/group4/API-contract.md) and [OpenAPI spec](backend/src/modules/g4-booking/docs/openapi.g4.yaml). The [ER diagram](docs/group4/ER-diagram.svg) shows the booking tables and their relationships.
+
+## Module layout
+
+- `backend/src/modules/g4-booking/` — routes, controllers, services, repositories, database migration and integration gateways
+- `frontend/src/modules/g4-booking/` — trip, seat selection and booking pages, hooks, components, translations and API client
+- `data/g4_seed.json` — local sample routes, trips, seats and users
+- `tests/g4-booking/` — unit tests, API app tests and optional database integration tests
+- `docs/group4/` — contract, ER diagram and test report
+
+G2 trip and G3 seat-map gateways currently use local fixture data. Swap their internals for the agreed group interfaces when those are ready.
 
 ## Team ownership
 
-- **M1:** Booking core, holds, database migration, confirmation transaction, and expiry job
-- **M2:** Trip search, seat status, booking limit, upcoming bookings, and reselection rules
-- **M3:** React trip search and upcoming bookings pages
-- **M4:** React seat map, hold timer, confirmation, and reselection UI
-- **M5:** Scaffold, fixtures and adapters, mocks, API/ER documentation, integration tests, wiring, and merge coordination
+- **M1:** booking core, holds, migration and expiry job
+- **M2:** search, seat status, booking limits, upcoming bookings and reselection rules
+- **M3:** trip search and booking list UI
+- **M4:** seat map, hold timer, confirmation and reselection UI
+- **M5:** scaffold, fixtures and adapters, mocks, docs, integration, tests and merge coordination
 
-Each member should implement only the files assigned to them in the implementation plan. Shared app entry points and package files are coordinated by M5.
+## Before deployment
 
-## Local development checks
-
-After the feature code and main application are connected, run:
-
-```bash
-npm test
-npm run docs:validate
-```
-
-The current tests cover only the fixture gateways. The concurrency, expiry, API, and React component tests listed in the implementation plan still need to be added as M1–M4 code becomes available. Do not treat the current scaffold as an end-to-end ready application.
-
-## Git workflow
-
-Work in the agreed Group 4 integration branch and each member's feature branch. M5 reviews and merges feature branches into `group_4`; Group 4 submits the final PR to `main` with instructor approval. Check `git status` and stage only your owned files before committing. Suggested commit format: `feat(g4): short description`.
+Connect the host application's JWT authentication and its real trip/seat-map integrations. Configure production environment variables, verify the database schema against the shared groups, run the full test suite, and record results in [TEST-REPORT.md](docs/group4/TEST-REPORT.md). Do not enable `LOCAL_DEMO_AUTH` outside local development.

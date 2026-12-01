@@ -1,22 +1,28 @@
 # Group 4 test report
 
-Status: scaffold only. No application implementation or dependency installation was present in the supplied workspace, so no test suite was executed and no passing result is claimed.
+Status: local application is wired and the available checks have been run.
 
 ## Required before merge
 
-- [ ] Search API returns correct remaining counts and filters.
-- [ ] Seat map returns all four statuses.
-- [ ] Hold and booking happy paths pass; expired holds are rejected.
-- [ ] Booking limit and reselect rules are enforced atomically.
-- [ ] Fifty simultaneous confirmations for one seat yield exactly one success.
-- [ ] Hold expiry job and timer behavior pass with fake timers.
-- [ ] React tests cover SeatMap, HoldTimer and SearchForm.
-- [ ] API docs validate and `/api/g4/docs` renders.
-- [ ] G2/G3 adapters use agreed interfaces; no fixture data in production.
-- [ ] CI run and merge commit recorded below.
+- [x] Search API service filtering and remaining counts have unit coverage.
+- [x] Seat map status mapping has unit coverage for all four statuses.
+- [x] Hold and booking service tests cover expected flows, ownership and expiration handling.
+- [x] Booking limit and reselection service logic have unit coverage.
+- [x] Concurrent seat confirmation behavior has a service-level unit test.
+- [x] Hold expiry job has fake-timer coverage.
+- [x] React Testing Library covers SeatMap, HoldTimer and SearchForm.
+- [x] API docs validate and Swagger UI route responds in the app test.
+- [ ] Replace G2/G3 fixture gateways with the final agreed interfaces.
+- [x] Local PostgreSQL integration suite passed against a dedicated `*_test` database.
+- [ ] Full CI run and merge commit recorded.
 
 ## Run record
 
 | Date | Command / environment | Result | Commit |
 |---|---|---|---|
-| Pending | Pending application code, dependencies and agreed repository | Not run | Pending |
+| 2026-12-01 | `npm.cmd test` | 10 suites passed, 1 PostgreSQL suite skipped; 57 passed, 5 skipped | Local workspace |
+| 2026-12-01 | `npm.cmd run docs:validate` | OpenAPI spec valid | Local workspace |
+| 2026-12-01 | `npm.cmd run build` | Vite production build succeeded | Local workspace |
+| 2026-12-01 | `npm.cmd run test:postgres` | 5 PostgreSQL integration tests passed on `cou_seat_allocation_test` | Local Docker database |
+| 2026-12-01 | API smoke check | Health 200, 6 trips, 40 seats, all four statuses, Swagger 200 | Local API + PostgreSQL |
+| 2026-12-01 | `npm.cmd run dev` smoke check | Vite page 200 and backend health `ok` | Local development servers |

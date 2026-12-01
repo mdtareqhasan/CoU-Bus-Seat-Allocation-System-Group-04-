@@ -29,7 +29,7 @@ function computeSeatStatus(seat, { bookedSeatIds, activeHoldsBySeatId, outOfServ
     col: Number(seat.col),
     category: seat.category,
     status,
-    heldByMe: status === SEAT_STATUS.HELD && String(hold.userId) === String(userId),
+    heldByMe: status === SEAT_STATUS.HELD && String(hold?.userId) === String(userId),
   };
 }
 

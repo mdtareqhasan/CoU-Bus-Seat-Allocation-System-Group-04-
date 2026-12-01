@@ -14,6 +14,8 @@ g4Router.use('/', require('./routes/hold.routes'));
 g4Router.use('/bookings', require('./routes/booking.routes'));
 g4Router.use((error, _req, res, _next) => {
   const statusByCode = {
+    G4_FORBIDDEN: 403,
+    G4_VALIDATION_FAILED: 400,
     G4_BOOKING_NOT_FOUND: 404,
     G4_HOLD_NOT_FOUND: 404,
     G4_SEAT_NOT_AVAILABLE: 409,
@@ -22,9 +24,10 @@ g4Router.use((error, _req, res, _next) => {
     G4_BOOKING_LIMIT_REACHED: 409,
     G4_BOOKING_WINDOW_CLOSED: 409,
     G4_TRIP_NOT_BOOKABLE: 409,
+    G4_INTEGRATION_UNAVAILABLE: 503,
   };
   const code = error.code || 'G4_INTERNAL_ERROR';
-  const status = statusByCode[code] || 500;
+  const status = error.status || statusByCode[code] || 500;
   const message = status === 500 ? 'Something went wrong. Please try again.' : error.message;
   return res.status(status).json({ error: { code, message } });
 });

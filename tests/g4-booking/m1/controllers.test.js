@@ -15,7 +15,7 @@ describe('M1 HTTP routes', () => {
     app.use(router);
     const response = await request(app).post('/trips/10/seats/20/hold').send({ userId: 999 });
     expect(response.status).toBe(201);
-    expect(createHold).toHaveBeenCalledWith({ userId: 7, tripId: '10', seatId: '20' });
+    expect(createHold).toHaveBeenCalledWith({ userId: 7, tripId: 10, seatId: 20 });
   });
 
   test('releases a hold with 204 and never accepts a client-supplied user ID', async () => {
@@ -37,8 +37,8 @@ describe('M1 HTTP routes', () => {
     const router = require('../../../backend/src/modules/g4-booking/routes/booking.routes');
     const app = express();
     app.use(express.json());
-    app.use((req, _res, next) => { req.auth = { userId: 7 }; next(); });
-    app.use(router);
+    app.use((req, _res, next) => { req.user = { userId: 7 }; next(); });
+    app.use('/bookings', router);
     const bookingId = '123e4567-e89b-42d3-a456-426614174000';
     const confirmed = await request(app).post('/bookings').send({ tripId: 10, seatId: 20, holdId: bookingId, userId: 999 });
     expect(confirmed.status).toBe(201);

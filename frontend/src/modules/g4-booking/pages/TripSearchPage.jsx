@@ -5,6 +5,8 @@ import { useTripSearch } from '../hooks/useTripSearch.js';
 import en from '../i18n/en/g4Search.json';
 import bn from '../i18n/bn/g4Search.json';
 
+import { getDhakaTomorrow } from '../utils/g4Format.js';
+
 function useG4Lang() {
   return localStorage.getItem('g4_lang') || 'bn';
 }
@@ -27,6 +29,10 @@ export default function TripSearchPage({ onSelectTrip, navigate } = {}) {
   useEffect(() => {
     setSearchError(error);
   }, [error]);
+
+  useEffect(() => {
+    search({ date: getDhakaTomorrow() });
+  }, [search]);
 
   const routes = useMemo(() => {
     const seen = new Map();
@@ -53,7 +59,8 @@ export default function TripSearchPage({ onSelectTrip, navigate } = {}) {
 
   return (
     <main className="g4-page g4-trip-search-page">
-      <header>
+      <header className="g4-search-hero">
+        <p className="g4-eyebrow">CoU · Bus reservations</p>
         <h1>{t.tripSearchTitle}</h1>
         <p>{t.tripSearchSubtitle}</p>
       </header>

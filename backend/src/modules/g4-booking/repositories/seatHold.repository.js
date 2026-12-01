@@ -22,7 +22,7 @@ async function markHoldStatus(holdId, status, client) {
   return rows[0] || null;
 }
 async function expireOverdueHolds(nowTs = new Date(), client) {
-  const result = await queryable(client).query(`UPDATE seat_holds SET status = 'EXPIRED' WHERE status = 'ACTIVE' AND expires_at < $1`, [nowTs]);
+  const result = await queryable(client).query('UPDATE seat_holds SET status = $1 WHERE status = $2 AND expires_at <= $3', ['EXPIRED', 'ACTIVE', nowTs]);
   return result.rowCount;
 }
 module.exports = { insertHold, findActiveHoldBySeat, findHoldById, findActiveHoldsByTrip, markHoldStatus, expireOverdueHolds };

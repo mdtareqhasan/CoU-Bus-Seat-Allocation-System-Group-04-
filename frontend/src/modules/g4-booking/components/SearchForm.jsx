@@ -1,5 +1,7 @@
 ﻿import React, { useMemo, useState } from 'react';
 
+import { getDhakaTomorrow } from '../utils/g4Format.js';
+
 const defaultLabels = {
   route: 'রুট',
   direction: 'দিক',
@@ -15,7 +17,7 @@ export default function SearchForm({ onSearch, isSearching = false, routes = [],
   const t = { ...defaultLabels, ...labels };
   const [selectedRouteId, setSelectedRouteId] = useState('');
   const [selectedDirection, setSelectedDirection] = useState('');
-  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedDate, setSelectedDate] = useState(getDhakaTomorrow);
 
   const routeOptions = useMemo(() => routes.filter((r) => r && r.routeId), [routes]);
 

@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cou-g4-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cou_seat_allocation
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - cou_g4_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  cou_g4_postgres_data:
